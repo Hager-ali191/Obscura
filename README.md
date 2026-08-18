@@ -18,6 +18,31 @@ Obscura is an invisibility cloak effect , It detects a specific color in each vi
 
 
 
+## Testing with a Static Image (Instead of Live Video)
+
+- The logic doesn't really change — you're just working with two images instead of a live stream:
+
+- Image A: The "cloak" photo — a picture of you (or an object) wearing/holding something in your chosen magic color (say, red or green cloth).
+- Image B: The background photo — a picture of the same scene, same camera angle, but without you/the object in it.
+
+- The critical requirement: both images must be taken from the exact same camera position, ideally with the camera on a tripod or stable surface, so the backgrounds line up pixel-for-pixel.
+- If the camera moves even slightly between shots, the "reveal" will look distorted or misaligned.
+
+- Then the same masking process from before applies:
+    - Convert Image A to HSV.
+    - Threshold to detect your chosen color → creates a mask.
+    - Clean the mask (remove noise/holes).
+    - Wherever the mask says "this is the cloak color" → pull those pixels from Image B (the background).
+    - Wherever the mask says "this is NOT the cloak color" → keep the original pixels from Image A.
+    - Merge both parts into one final image.
+
+- The output: a single still image where the "cloaked" object/person has vanished and been replaced by the background.
+
+- This is actually a great way to test and tune your color thresholds before trying it live — because with a single static image, you can experiment with the HSV ranges repeatedly without worrying about lighting flicker or motion, and see instantly whether your mask is picking up the right pixels.
+
+
+
+
 ## The Concept: "Painting Invisibility"
 - Capture a clean background (same as before) — a frame of the scene with nothing there, or nothing you want to hide.
 - Set up mouse event tracking — OpenCV lets you listen for mouse actions (movement, clicks, dragging) on the video window. This is how "drawing" tools work in general — Paint, Photoshop, etc. all use this same idea: track cursor position and respond to it.
